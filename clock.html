@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Responsive Clock</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            width: 100vw;
+            height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            background: #252d3d; 
+            overflow: hidden; 
+        }
+
+        #scaler {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-origin: center center;
+            will-change: transform;
+            transition: transform 0.1s ease-out;
+        }
+
+        .clock {
+            width: 400px; 
+            height: 400px; 
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffffff, #e6e9ef);
+            position: relative;
+            box-shadow: 
+                25px 25px 50px rgba(0, 0, 0, 0.4), 
+                -10px -10px 30px rgba(255, 255, 255, 0.05),
+                inset 4px 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .clock::after {
+            content: ''; 
+            position: absolute; 
+            inset: 12px;
+            border-radius: 50%;
+            box-shadow: 
+                inset 1px 1px 3px rgba(0, 0, 0, 0.1),
+                1px 1px 1px rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .mark {
+            position: absolute; width: 4px; height: 16px; 
+            background: rgba(30, 41, 59, 0.2);
+            left: 50%; top: 22px; transform-origin: 50% 178px; 
+            border-radius: 2px; margin-left: -2px;
+        }
+
+        .hand {
+            position: absolute; left: 50%; top: 50%;
+            transform-origin: top center; border-radius: 10px;
+        }
+
+        .hh { width: 12px; height: 100px; background: #1e293b; z-index: 3; margin-left: -6px; box-shadow: 2px 2px 5px rgba(0,0,0,0.15); }
+        .mh { width: 8px; height: 145px; background: #475569; z-index: 2; margin-left: -4px; box-shadow: 1px 1px 4px rgba(0,0,0,0.1); }
+        .sh { width: 2px; height: 165px; background: #ef4444; z-index: 4; margin-left: -1px; }
+        .sh::after { content: ''; position: absolute; width: 2px; height: 40px; background: inherit; bottom: 100%; }
+
+        .center-dot {
+            position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
+            background: #fff; border: 3px solid #ef4444; border-radius: 50%; z-index: 5; 
+            transform: translate(-50%, -50%); box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div id="scaler">
+        <div class="clock" id="clock">
+            <div class="hand hh" id="hh"></div>
+            <div class="hand mh" id="mh"></div>
+            <div class="hand sh" id="sh"></div>
+            <div class="center-dot"></div>
+        </div>
+    </div>
+
+    <script>
+        const scaler = document.getElementById('scaler');
+        const clock = document.getElementById('clock');
+        const hands = {
+            hh: document.getElementById('hh'),
+            mh: document.getElementById('mh'),
+            sh: document.getElementById('sh')
+        };
+
+        for (let i = 0; i < 12; i++) {
+            const m = document.createElement('div');
+            m.className = 'mark';
+            if (i % 3 === 0) m.style.background = 'rgba(30, 41, 59, 0.6)'; 
+            m.style.transform = `rotate(${i * 30}deg)`;
+            clock.appendChild(m);
+        }
+
+        const handleResize = () => {
+            const maxAllowedSize = Math.min(window.innerWidth, window.innerHeight) * 0.5;
+            let scale = maxAllowedSize / 400;
+            scaler.style.transform = `scale(${scale})`;
+        };
+        
+        window.addEventListener('resize', handleResize);
+        handleResize();
+
+        (function tick() {
+            const d = new Date();
+            const ms = d.getMilliseconds() / 1000;
+            const s = d.getSeconds(), m = d.getMinutes(), h = d.getHours();
+            
+            hands.sh.style.transform = `rotate(${(s + ms) * 6 + 180}deg)`;
+            hands.mh.style.transform = `rotate(${(m + s/60) * 6 + 180}deg)`;
+            hands.hh.style.transform = `rotate(${(h % 12 + m/60) * 30 + 180}deg)`;
+            
+            requestAnimationFrame(tick);
+        })();
+    </script>
+</body>
+</html>
